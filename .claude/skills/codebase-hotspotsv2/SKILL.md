@@ -5,7 +5,7 @@ allowed-tools: Read, Glob, Grep, Bash, TaskCreate, Write
 disable-model-invocation: true
 ---
 
-Analyse all the source file located in the location specified by `$ARGUMENTS` in order to identify where risky processing is performed from a security perspective.
+Analyse all the source files located in the location specified by `$ARGUMENTS` in order to identify where risky processing is performed from a security perspective.
 
 ## Scope
 
@@ -24,22 +24,22 @@ You must follow all these steps in the defined sequence order.
 
 ### Step 1: Cartography of all the entry points
 
-* You **enumerate all entry points** using Glob/Grep (route definitions, `main()`, CLI handlers, queue consumers, exported public API functions) present into the codebase.
-* You must restrict codebase to `$ARGUMENTS` if provided.
+* You **enumerate all entry points** using Glob/Grep (route definitions, `main()`, CLI handlers, queue consumers, exported public API functions) present in the codebase.
+* You must restrict the codebase to `$ARGUMENTS` if provided.
 
 ### Step 2: Analysis of every entry points
 
-* An agent is dedicated to single class of vulnerability.
+* An agent is dedicated to a single class of vulnerability.
 * You must analyze all the identified entry points.
-* The analyze of an every entry point consist to follow the information from its **source** location to its **sink** location.
-* You trace the data flow, if during the flow the information reach the sink without being **validated** then you must:
+* Analyzing each entry point consists of following the information from its **source** location to its **sink** location.
+* You trace the data flow, if during the flow the information reaches the sink without being **validated** then you must:
   * Identify the corresponding dedicated agent using the **Dedicated agents registry** section below, then spawn it via `TaskCreate`. Each `TaskCreate` prompt must:
     1. Instruct the subagent to read the agent SKILL.md: `"Read the file .claude/skills/codebase-hotspotsv2/<agent-path>/SKILL.md and apply its instructions to the following source code."` (replace `<agent-path>` with the path from the registry).
     2. Append the full source code of every function involved in the taint path from source to sink.
     3. Declare: `"You may use: Read, Glob, Grep."`.
   * If no dedicated agent is available, spawn the generic agent (`agent-generic/`) via `TaskCreate` using the same 3-point prompt template, replacing `<agent-path>` with `agent-generic/`. Do not analyse the sink inline — always delegate to the generic agent so all analysis runs in parallel.
-* An agent goal is to identify, based on the source code provided in its prompt, every risky processing performed from a security perspective.
-* An agent output format is defined in the section `Output rules` of the file `.claude/skills/codebase-hotspotsv2/shared-rules.md`.
+* An agent's goal is to identify, based on the source code provided in its prompt, every risky processing performed from a security perspective.
+* An agent's output format is defined in the section `Output rules` of the file `.claude/skills/codebase-hotspotsv2/shared-rules.md`.
 
 ### Step 3: Gather feedback from all agents
 

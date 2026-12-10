@@ -118,7 +118,7 @@ After conversion, verify that:
 - Output formats remain compatible
 - Skills appear in Vibe CLI autocomplete (`vibe skills list`)
 - Skills can be invoked successfully (`vibe skill <skill-name>`)
-- No files is missing for every converted skills.
+- No file is missing for any converted skill.
 
 ## Character Encoding and YAML Requirements
 

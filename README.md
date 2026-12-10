@@ -2,7 +2,7 @@
 
 # Description
 
-> 🗃️ All *skills* (Claude Code proprietary format, stored as `SKILL.md` files and invoked as slash commands) are stored into this [folder](.claude/skills).
+> 🗃️ All *skills* (Claude Code proprietary format, stored as `SKILL.md` files and invoked as slash commands) are stored in this [folder](.claude/skills).
 
 🧑‍💻 This folder contains coding assistant *skills* that I use to perform a secure code review.
 
@@ -26,7 +26,7 @@ sequenceDiagram
         Me->>R1: Search, test, and create a new code snippet<br/>with a remediation proposal.
         R1->>Me: Test and publishing OK.
     end
-    alt Skill do not exist<br/>into the repository<br/>"code-assistant-skills-security-utils"
+    alt Skill does not exist<br/>into the repository<br/>"code-assistant-skills-security-utils"
         Me->>R2: Use the test work done to create the corresponding skill<br/>to generate code that prevents the weakness by default.
         R2->>Me: Test and publishing OK.
     end
@@ -53,7 +53,7 @@ sequenceDiagram
 
 🔬 I imagined the following process against a codebase using claude code sessions:
 
-🧑‍💻 Intital steps into a claude code session **at the root folder of the codebase**:
+🧑‍💻 Initial steps into a claude code session **at the root folder of the codebase**:
 
 1. Start a new claude code session: *Important to isolate the processing from a context perspective*.
 2. Invoke the skill [`/codebase-overview`](#case-1-codebase-overview) to have a global visual overview of the risky sinks.
@@ -64,8 +64,10 @@ sequenceDiagram
 2. Start a new claude code session: *Important to isolate the processing from a context perspective*.
 3. Invoke the skill [`/codebase-semgrep-findings-review`](#case-3-review-the-semgrep-scan-of-the-codebase) to filter false positive findings from the SemGrep scan results.
 4. Start a new claude code session: *Important to isolate the processing from a context perspective*.
-5. Invoke the skill [`/codebase-hotspotsv2`](#case-2-codebase-hotspots) to identify entry point that leads to risk processing from a security perspective.
+5. Invoke the skill [`/codebase-hotspotsv2`](#case-2-codebase-hotspots) to identify entry points that lead to risky processing from a security perspective.
 6. Review and manually validate the result of step **3** + step **5** with the help of the skill [`/codebase-review-buddy`](#case-4-coding-assistant-buddy-to-analyze-a-finding-or-a-code-section).
+7. Start a new claude code session: *Important to isolate the processing from a context perspective*.
+8. Invoke the skill [`/codebase-subtle-functions`](#case-5-dangerous-use-of-functions-with-subtle-behaviors) to identify dangerous uses of functions with subtle behaviors.
 
 ⚠️ Important notes:
 
@@ -91,11 +93,11 @@ and if such processing can be risky from a security perspective.
 
 ℹ️ Forms legend:
 
-* **Hexagon** form represents a *entry* point.
-* **Rectangle** form represents a custom code *landing* points with a TAG to indicate the type of processing performed and colored if such processing can be risky from a security perspective.
-* **Circle** form represents a third-party library *landing* points and colored if processing performed can be risky from a security perspective.
+* **Hexagon** form represents an *entry* point.
+* **Rectangle** form represents a custom code *landing* point with a TAG to indicate the type of processing performed and colored if such processing can be risky from a security perspective.
+* **Circle** form represents a third-party library *landing* point and colored if processing performed can be risky from a security perspective.
 
-ℹ️ Node label naming conventions is defined into the section **[Output rules](.claude/skills/codebase-overview/SKILL.md#output-rules)** section of the skill file.
+ℹ️ Node label naming conventions are defined in the **[Output rules](.claude/skills/codebase-overview/SKILL.md#output-rules)** section of the skill file.
 
 🔬 Example of generated schema against the source code of [OWASP WebGoat](https://github.com/WebGoat/WebGoat) using the download of a zip archive of the *main* branch:
 
@@ -199,7 +201,7 @@ flowchart LR
 > [!TIP]
 > The skill `/codebase-hotspotsv2` ([ref](.claude/skills/codebase-hotspotsv2/SKILL.md)) is an evolution of the [V1](.claude/skills/codebase-hotspotsv1/SKILL.md) that spawns dedicated agents per vulnerability class to enforce complete, class-specific detection rules that a general model tends to miss or apply inconsistently. It **must be privileged** over the V1.
 
-🤔 In this case, the context is that I received a codebase and I want to use claude code to give point to code that does risky processing from a security perspective (called **hotspot**).
+🤔 In this case, the context is that I received a codebase and I want to use claude code to point to code that does risky processing from a security perspective (called **hotspot**).
 
 📦 User prompt is stored, as a `claude code skill`, into the file in the folder `.claude/skills/codebase-hotspotsv2/` ([ref](.claude/skills/codebase-hotspotsv2/SKILL.md)).
 
@@ -222,17 +224,29 @@ flowchart LR
 ## Case 4: Coding assistant buddy to analyze a finding or a code section
 
 > [!NOTE]
-> The skill has instruction to try to prevent the model of the coding assistant to have a confirmation bias problem. The instruction allows the coding assistant to search for grounded proof from the codebase and the documentation to truly reply to the hypothesis or question asked. It helps me to use the current coding assistant session to deep dive about my hypothesis.
+> The skill has instructions to try to prevent the model of the coding assistant to have a confirmation bias problem. The instruction allows the coding assistant to search for grounded proof from the codebase and the documentation to truly reply to the hypothesis or question asked. It helps me to use the current coding assistant session to deep dive about my hypothesis.
 
 🤔 In this case, I have one of the following elements. I want to analyze the behavior of the feature to validate or invalidate the presence of an issue/risk from a security perspective:
 
 * The filtered findings from SemGrep.
 * The findings from the `codebase-hotspotsv2` skills.
-* A doubt about a code snippet that seems dangerous or strange for me.
+* A doubt about a code snippet that seems dangerous or strange to me.
 
 📦 User prompt is stored, as a `claude code skill`, into the file in the folder `.claude/skills/codebase-review-buddy/` ([ref](.claude/skills/codebase-review-buddy/SKILL.md)).
 
 🤖 Use it via this instruction inside a claude code session: `/codebase-review-buddy [FILE_PATH] [LINE_NUMBER] "[HYPOTHESIS_OR_QUESTION]"`.
+
+## Case 5: Dangerous use of functions with subtle behaviors
+
+🤔 In this case, I want to check if the codebase uses, in a dangerous way, one of the functions with a subtle behavior that I collected during code review labs into this [document](https://github.com/righettod/toolbox-pentest-web/blob/master/docs/8-CODEREVIEW_UTILS_01.md).
+
+📦 User prompt is stored, as a `claude code skill`, into the file in the folder `.claude/skills/codebase-subtle-functions/` ([ref](.claude/skills/codebase-subtle-functions/SKILL.md)).
+
+🤖 Use it via this instruction inside a claude code session: `/codebase-subtle-functions [RELATIVE_PATH_TO_CODEBASE]`.
+
+ℹ️ The document is fetched at each run, so new hints are applied without updating the skill. The report `SubtleFunctionsReview-YYYY-MM-DD.md` indicates the commit ID of the document used.
+
+⚠️ Network access to GitHub is required.
 
 # Compatibility note
 
