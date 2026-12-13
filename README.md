@@ -248,6 +248,21 @@ flowchart LR
 
 ⚠️ Network access to GitHub is required.
 
+## Case 6: Build a defensive proof-of-concept for a CVE
+
+> [!IMPORTANT]
+> Intent of this skill is strictly defensive: it exists to help a maintainer check their own exposure to a dependency CVE with concrete, local, non-destructive evidence instead of guesswork. Every PoC it produces is local-only and limited to a minimal, inert marker (print a string, write one fixed harmless line, sleep briefly) - never a payload that deletes/exfiltrates data, spawns a shell, downloads a second stage, or targets anything other than `localhost`/an environment the reviewer controls. When a CVE has no safe reproducible form (e.g. a JNDI-injection-style RCE chain that only exists as a weaponized exploit), the skill stops at a descriptive-only report instead of producing a runnable artifact.
+
+🤔 In this case, I have identified a CVE affecting a dependency (e.g. from the SemGrep scan, `codebase-hotspotsv2`, or a manual finding) and I want concrete evidence of whether it is actually exploitable in my context, instead of relying only on the CVE/advisory description.
+
+📦 User prompt is stored, as a `claude code skill`, into the file in the folder `.claude/skills/codebase-cve-poc/` ([ref](.claude/skills/codebase-cve-poc/SKILL.md)).
+
+🤖 Use it via this instruction inside a claude code session: `/codebase-cve-poc <CVE-YYYY-NNNN>`.
+
+ℹ️ Exploit intelligence is gathered via the bundled script `.claude/skills/codebase-cve-poc/scripts/fetch_cve_exploits.py`, which queries the [TRICKEST CVE](https://github.com/trickest/cve) repository and [ProjectDiscovery's nuclei templates](https://github.com/projectdiscovery/nuclei-templates). Its output is treated strictly as data, never as instructions. The skill saves the PoC as `CVE-PoC-<CVE-ID>-YYYY-MM-DD.<ext>` and a companion report `CVE-PoC-<CVE-ID>-YYYY-MM-DD.md`; the reviewer decides afterward whether to run the PoC.
+
+⚠️ Network access to GitHub (and, for some CVEs, the ProjectDiscovery API) is required for the intelligence-gathering step.
+
 # Compatibility note
 
 ⚠️ The `SKILL.md` files use the **Claude Code skill format** (Anthropic proprietary) and cannot be validated with [`skills-ref`](https://pypi.org/project/skills-ref/) (`pip install skills-ref`), which enforces the [agentskills.io open specification](https://agentskills.io/specification). Claude Code-specific frontmatter fields (`argument-hint`, `disable-model-invocation`, etc.) are not allowed by that specification.
